@@ -53,23 +53,30 @@ class ScrollControllerState extends ChangeNotifier {
   Future<void> initialize() async {
     if (_isInitialized) return;
 
-    _config = await _storage.loadConfig();
-    _snapshot = await _storage.loadSnapshot();
-    _unlockLogs = await _storage.loadUnlockLogs();
-    _permissions = await _native.getPermissions();
+    final results = await Future.wait<dynamic>([
+      _storage.loadConfig(),
+      _storage.loadSnapshot(),
+      _storage.loadUnlockLogs(),
+      _native.getPermissions(),
+    ]);
 
-    await _reconcileFromNativeSnapshot();
+    _config = results[0] as ScrollConfig;
+    _snapshot = results[1] as ScrollStateSnapshot;
+    _unlockLogs = results[2] as List<UnlockLogEntry>;
+    _permissions = results[3] as PermissionStatus;
+
+    _isInitialized = true;
+    notifyListeners();
 
     _eventSub?.cancel();
     _eventSub = _native.events.listen(_handleNativeEvent);
 
+    await _reconcileFromNativeSnapshot();
     await _syncConfigToNative();
 
     if (_snapshot.pendingChallenge && _activeChallenge == null) {
       _activeChallenge = challengeEngine.generateCheckpointChallenge();
     }
-
-    _isInitialized = true;
     notifyListeners();
   }
 
@@ -240,6 +247,55 @@ class ScrollControllerState extends ChangeNotifier {
     _activeChallenge = challengeEngine.generateCheckpointChallenge();
     _snapshot = _snapshot.copyWith(pendingChallenge: true);
     _storage.saveSnapshot(_snapshot);
+    notifyListeners();
+  }
+
+  /// Simulasi penambahan scroll di emulator untuk menguji perubahan tier,
+  /// checkpoint kelipatan N, serta penguncian batas secara cepat.
+  Future<void> simulateScroll({int count = 1}) async {
+    if (_snapshot.isLocked || _snapshot.pendingChallenge || count <= 0) return;
+
+    final nextSession = _snapshot.sessionCount + count;
+    final nextDaily = _snapshot.dailyCount + count;
+
+    if (nextDaily >= _config.dailyLimit) {
+      _snapshot = _snapshot.copyWith(
+        sessionCount: nextSession,
+        dailyCount: nextDaily,
+        isLocked: true,
+        lockReason: 'daily',
+        pendingChallenge: false,
+        dateKey: StorageService.todayDateKey(),
+      );
+    } else if (nextSession >= _config.sessionLimit) {
+      _snapshot = _snapshot.copyWith(
+        sessionCount: nextSession,
+        dailyCount: nextDaily,
+        isLocked: true,
+        lockReason: 'session',
+        pendingChallenge: false,
+        dateKey: StorageService.todayDateKey(),
+      );
+    } else if (_config.challengeInterval > 0 &&
+        nextSession > 0 &&
+        nextSession % _config.challengeInterval == 0) {
+      _activeChallenge = challengeEngine.generateCheckpointChallenge();
+      _snapshot = _snapshot.copyWith(
+        sessionCount: nextSession,
+        dailyCount: nextDaily,
+        pendingChallenge: true,
+        dateKey: StorageService.todayDateKey(),
+      );
+    } else {
+      _snapshot = _snapshot.copyWith(
+        sessionCount: nextSession,
+        dailyCount: nextDaily,
+        dateKey: StorageService.todayDateKey(),
+      );
+    }
+
+    await _storage.saveSnapshot(_snapshot);
+    await _syncConfigToNative();
     notifyListeners();
   }
 

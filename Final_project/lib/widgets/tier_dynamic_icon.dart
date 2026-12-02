@@ -46,6 +46,69 @@ class TierDynamicIcon extends StatelessWidget {
   }
 }
 
+/// Pratinjau pill indikator mengambang (Floating Counter) yang menampilkan
+/// ikon dinamis + angka tabular + status tier secara ringkas.
+class FloatingStatusBadge extends StatelessWidget {
+  const FloatingStatusBadge({
+    super.key,
+    required this.tier,
+    required this.progress,
+    required this.sessionCount,
+    required this.sessionLimit,
+    this.isLocked = false,
+    this.pendingChallenge = false,
+  });
+
+  final ScrollTier tier;
+  final double progress;
+  final int sessionCount;
+  final int sessionLimit;
+  final bool isLocked;
+  final bool pendingChallenge;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppTheme.paletteOf(context);
+    final accent = p.tierColor(tier);
+
+    final statusText = isLocked
+        ? 'TERKUNCI'
+        : pendingChallenge
+            ? 'JEDA $sessionCount'
+            : '$sessionCount/$sessionLimit';
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: p.recessed,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: accent.withValues(alpha: 0.55), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TierDynamicIcon(
+            tier: tier,
+            progress: progress,
+            size: 24,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            statusText,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: p.inkPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _TierGlyphPainter extends CustomPainter {
   _TierGlyphPainter({
     required this.tier,
@@ -81,7 +144,6 @@ class _TierGlyphPainter extends CustomPainter {
       ..style = PaintingStyle.fill
       ..color = accentColor;
 
-    // Lintasan cincin & busur progres
     canvas.drawCircle(center, radius, trackPaint);
     final sweep = math.max(0.22, progress * math.pi * 2);
     canvas.drawArc(
@@ -92,23 +154,17 @@ class _TierGlyphPainter extends CustomPainter {
       arcPaint,
     );
 
-    // Simbol inti terukur berdasarkan tingkat status
     switch (tier) {
       case ScrollTier.calm:
-        // Titik fokus stabil di tengah
         canvas.drawCircle(center, dim * 0.11, fillPaint);
         break;
-
       case ScrollTier.notice:
-        // Jarum instrumen miring (waspada ringan)
         final pivot = Offset(center.dx, center.dy + dim * 0.07);
         final tip = Offset(center.dx + dim * 0.17, center.dy - dim * 0.15);
         canvas.drawLine(pivot, tip, arcPaint);
         canvas.drawCircle(pivot, dim * 0.065, fillPaint);
         break;
-
       case ScrollTier.strain:
-        // Garis tanda kritis vertikal presisi
         canvas.drawLine(
           Offset(center.dx, center.dy - dim * 0.17),
           Offset(center.dx, center.dy + dim * 0.04),
@@ -120,9 +176,7 @@ class _TierGlyphPainter extends CustomPainter {
           fillPaint,
         );
         break;
-
       case ScrollTier.locked:
-        // Gembok terkunci presisi
         final bodyW = dim * 0.34;
         final bodyH = dim * 0.26;
         final bodyRect = RRect.fromRectAndRadius(

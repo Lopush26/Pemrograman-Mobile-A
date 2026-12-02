@@ -132,14 +132,6 @@ class _ScrollStopAppState extends State<ScrollStopApp>
       home: AnimatedBuilder(
         animation: _controllerState,
         builder: (context, _) {
-          if (!_controllerState.isInitialized) {
-            return const Scaffold(
-              body: Center(
-                child: CircularProgressIndicator(),
-              ),
-            );
-          }
-
           return DashboardScreen(
             state: _controllerState,
             engine: _challengeEngine,

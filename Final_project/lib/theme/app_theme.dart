@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/scroll_models.dart';
 
-/// Token warna terukur untuk estetika Tactile Editorial Utility (terang & gelap).
+/// Token warna adaptif untuk estetika Tactile Editorial Utility (terang & gelap).
+/// Menghindari hitam/putih mutlak dan neon glow, mengutamakan kontras tenang & terukur.
 @immutable
 class EditorialPalette extends ThemeExtension<EditorialPalette> {
   const EditorialPalette({
@@ -11,6 +12,7 @@ class EditorialPalette extends ThemeExtension<EditorialPalette> {
     required this.recessed,
     required this.hairline,
     required this.hairlineStrong,
+    required this.bevelHighlight,
     required this.inkPrimary,
     required this.inkSecondary,
     required this.inkMuted,
@@ -29,6 +31,7 @@ class EditorialPalette extends ThemeExtension<EditorialPalette> {
   final Color recessed;
   final Color hairline;
   final Color hairlineStrong;
+  final Color bevelHighlight;
   final Color inkPrimary;
   final Color inkSecondary;
   final Color inkMuted;
@@ -43,41 +46,43 @@ class EditorialPalette extends ThemeExtension<EditorialPalette> {
   final Color lockedBg;
 
   static const light = EditorialPalette(
-    canvas: Color(0xFFF6F5F1),
-    surface: Color(0xFFFCFBF8),
-    recessed: Color(0xFFECEAE2),
-    hairline: Color(0xFFDEDBD2),
-    hairlineStrong: Color(0xFFC4C0B4),
-    inkPrimary: Color(0xFF1B1C1A),
-    inkSecondary: Color(0xFF5C5E57),
-    inkMuted: Color(0xFF8B8D84),
-    calm: Color(0xFF2F7A5B),
-    calmBg: Color(0xFFEAF3EE),
-    notice: Color(0xFFA6751E),
-    noticeBg: Color(0xFFF7F0E1),
-    strain: Color(0xFFC25634),
-    strainBg: Color(0xFFF9EAE4),
-    locked: Color(0xFF9E3333),
-    lockedBg: Color(0xFFF5E5E5),
+    canvas: Color(0xFFF7F6F2),
+    surface: Color(0xFFFFFFFF),
+    recessed: Color(0xFFEFECE6),
+    hairline: Color(0xFFE0DDD4),
+    hairlineStrong: Color(0xFFC2BDB0),
+    bevelHighlight: Color(0xFFFFFFFF),
+    inkPrimary: Color(0xFF1A1C19),
+    inkSecondary: Color(0xFF5A5D56),
+    inkMuted: Color(0xFF8A8D84),
+    calm: Color(0xFF2B7A5B),
+    calmBg: Color(0xFFE8F3EE),
+    notice: Color(0xFFB27816),
+    noticeBg: Color(0xFFF9F1E0),
+    strain: Color(0xFFC45533),
+    strainBg: Color(0xFFFAEAE4),
+    locked: Color(0xFFA63434),
+    lockedBg: Color(0xFFF7E5E5),
   );
 
   static const dark = EditorialPalette(
-    canvas: Color(0xFF141513),
-    surface: Color(0xFF1C1E1B),
-    recessed: Color(0xFF242722),
-    hairline: Color(0xFF2E312B),
-    hairlineStrong: Color(0xFF43473F),
-    inkPrimary: Color(0xFFECECE6),
-    inkSecondary: Color(0xFFA3A69C),
-    inkMuted: Color(0xFF6E7168),
-    calm: Color(0xFF56A682),
-    calmBg: Color(0xFF192922),
-    notice: Color(0xFFD49E3B),
-    noticeBg: Color(0xFF2B2416),
-    strain: Color(0xFFE07855),
-    strainBg: Color(0xFF2E1D17),
-    locked: Color(0xFFD15858),
-    lockedBg: Color(0xFF2D1818),
+    canvas: Color(0xFF121417),
+    surface: Color(0xFF1A1D22),
+    recessed: Color(0xFF22262D),
+    hairline: Color(0xFF2C313A),
+    hairlineStrong: Color(0xFF3E4552),
+    bevelHighlight: Color(0xFF282D36),
+    inkPrimary: Color(0xFFE6E8EB),
+    inkSecondary: Color(0xFF9AA0A9),
+    inkMuted: Color(0xFF686E78),
+    calm: Color(0xFF52A882),
+    calmBg: Color(0xFF172922),
+    notice: Color(0xFFD9A03B),
+    noticeBg: Color(0xFF2C2415),
+    strain: Color(0xFFE27956),
+    strainBg: Color(0xFF2F1D17),
+    locked: Color(0xFFD45B5B),
+    lockedBg: Color(0xFF2E181A),
   );
 
   Color tierColor(ScrollTier tier) {
@@ -113,6 +118,7 @@ class EditorialPalette extends ThemeExtension<EditorialPalette> {
     Color? recessed,
     Color? hairline,
     Color? hairlineStrong,
+    Color? bevelHighlight,
     Color? inkPrimary,
     Color? inkSecondary,
     Color? inkMuted,
@@ -131,6 +137,7 @@ class EditorialPalette extends ThemeExtension<EditorialPalette> {
       recessed: recessed ?? this.recessed,
       hairline: hairline ?? this.hairline,
       hairlineStrong: hairlineStrong ?? this.hairlineStrong,
+      bevelHighlight: bevelHighlight ?? this.bevelHighlight,
       inkPrimary: inkPrimary ?? this.inkPrimary,
       inkSecondary: inkSecondary ?? this.inkSecondary,
       inkMuted: inkMuted ?? this.inkMuted,
@@ -154,6 +161,7 @@ class EditorialPalette extends ThemeExtension<EditorialPalette> {
       recessed: Color.lerp(recessed, other.recessed, t)!,
       hairline: Color.lerp(hairline, other.hairline, t)!,
       hairlineStrong: Color.lerp(hairlineStrong, other.hairlineStrong, t)!,
+      bevelHighlight: Color.lerp(bevelHighlight, other.bevelHighlight, t)!,
       inkPrimary: Color.lerp(inkPrimary, other.inkPrimary, t)!,
       inkSecondary: Color.lerp(inkSecondary, other.inkSecondary, t)!,
       inkMuted: Color.lerp(inkMuted, other.inkMuted, t)!,
@@ -169,7 +177,7 @@ class EditorialPalette extends ThemeExtension<EditorialPalette> {
   }
 }
 
-/// Pembangun tema terang dan gelap dengan gaya hairline, ruang lega,
+/// Pembangun tema terang dan gelap dengan gaya hairline, kedalaman bertingkat,
 /// serta angka tabular konsisten.
 class AppTheme {
   static const TextStyle tabularNumberBase = TextStyle(
@@ -216,9 +224,9 @@ class AppTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(
           color: p.inkPrimary,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.3,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.4,
         ),
         shape: Border(bottom: BorderSide(color: p.hairline, width: 1)),
       ),
@@ -227,7 +235,7 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: p.hairline, width: 1),
         ),
       ),
@@ -236,16 +244,16 @@ class AppTheme {
         fillColor: p.recessed,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: p.hairline, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: p.hairline, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: p.inkPrimary, width: 1.2),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: p.inkPrimary, width: 1.3),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -255,7 +263,7 @@ class AppTheme {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
           ),
           textStyle: const TextStyle(
             fontSize: 14,
@@ -272,20 +280,20 @@ class AppTheme {
           side: BorderSide(color: p.hairlineStrong, width: 1),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
           ),
           textStyle: const TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
       textTheme: TextTheme(
         headlineMedium: TextStyle(
           color: p.inkPrimary,
-          fontSize: 28,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.6,
+          fontSize: 30,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.8,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
         titleMedium: TextStyle(
@@ -307,7 +315,7 @@ class AppTheme {
         labelSmall: TextStyle(
           color: p.inkMuted,
           fontSize: 11,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.w700,
           letterSpacing: 0.9,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
@@ -316,7 +324,8 @@ class AppTheme {
   }
 }
 
-/// Kontainer kartu bergaya hairline editorial tanpa bayangan dekoratif.
+/// Kontainer kartu bergaya Tactile Editorial Utility dengan kedalaman halus,
+/// garis batas 1px, dan micro-bevel atas tanpa bayangan berlebihan.
 class HairlineCard extends StatelessWidget {
   const HairlineCard({
     super.key,
@@ -324,24 +333,112 @@ class HairlineCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(16),
     this.backgroundColor,
     this.borderColor,
+    this.accentStripColor,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? backgroundColor;
   final Color? borderColor;
+  final Color? accentStripColor;
 
   @override
   Widget build(BuildContext context) {
     final p = AppTheme.paletteOf(context);
-    return Container(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
         color: backgroundColor ?? p.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: borderColor ?? p.hairline, width: 1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: borderColor ?? p.hairline,
+          width: 1,
+        ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: p.inkPrimary.withValues(alpha: 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
-      padding: padding,
-      child: child,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(11),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (accentStripColor != null)
+              Container(
+                height: 3,
+                color: accentStripColor,
+              ),
+            Padding(
+              padding: padding,
+              child: child,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Badge status ringkas dengan garis batas 1px agar mudah dipindai cepat.
+class TactileBadge extends StatelessWidget {
+  const TactileBadge({
+    super.key,
+    required this.label,
+    required this.color,
+    required this.backgroundColor,
+    this.dot = false,
+  });
+
+  final String label;
+  final Color color;
+  final Color backgroundColor;
+  final bool dot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withValues(alpha: 0.35), width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (dot) ...[
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: color,
+              letterSpacing: 0.3,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

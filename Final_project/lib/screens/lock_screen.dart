@@ -9,8 +9,8 @@ import '../theme/app_theme.dart';
 import '../widgets/tier_dynamic_icon.dart';
 
 /// Layar blokir saat batas sesi atau batas harian tercapai.
-/// Menyediakan tombol keluar ke home screen (GLOBAL_ACTION_HOME) dan
-/// alur emergency unlock anti-impulsif (alasan -> tahan 5 detik -> soal verifikasi -> log).
+/// Memberikan pembatas yang final, tenang, dan jelas dengan tombol keluar ke home screen
+/// serta alur emergency unlock anti-impulsif yang tercatat ke riwayat.
 class LockScreen extends StatefulWidget {
   const LockScreen({
     super.key,
@@ -60,6 +60,7 @@ class _LockScreenState extends State<LockScreen> {
 
   void _startHold() {
     if (_holdCompleted) return;
+    HapticFeedback.selectionClick();
     _holdTimer?.cancel();
     _holdTimer = Timer.periodic(const Duration(milliseconds: 50), (timer) {
       if (!mounted) {
@@ -72,6 +73,7 @@ class _LockScreenState extends State<LockScreen> {
           timer.cancel();
           _holdCompleted = true;
           _verifyQuestion = widget.engine.generateEmergencyChallenge();
+          HapticFeedback.mediumImpact();
         }
       });
     });
@@ -105,6 +107,7 @@ class _LockScreenState extends State<LockScreen> {
     if (question == null || _cooldownRemaining > 0) return;
 
     if (!widget.engine.validateAnswer(question, _verifyAnswerController.text)) {
+      HapticFeedback.heavyImpact();
       _wrongAttempts += 1;
       final penalty = widget.engine.cooldownSecondsForAttempt(_wrongAttempts);
       _startCooldown(penalty);
@@ -114,6 +117,7 @@ class _LockScreenState extends State<LockScreen> {
       return;
     }
 
+    HapticFeedback.mediumImpact();
     final custom = _customReasonController.text.trim();
     final finalReason = _selectedReason == 'Lainnya' && custom.isNotEmpty
         ? custom
@@ -151,6 +155,7 @@ class _LockScreenState extends State<LockScreen> {
                 HairlineCard(
                   backgroundColor: p.lockedBg,
                   borderColor: p.locked.withValues(alpha: 0.45),
+                  accentStripColor: p.locked,
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,7 +165,7 @@ class _LockScreenState extends State<LockScreen> {
                           const TierDynamicIcon(
                             tier: ScrollTier.locked,
                             progress: 1.0,
-                            size: 46,
+                            size: 48,
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -224,7 +229,10 @@ class _LockScreenState extends State<LockScreen> {
                     backgroundColor: p.locked,
                     foregroundColor: p.surface,
                   ),
-                  onPressed: widget.state.goHome,
+                  onPressed: () {
+                    HapticFeedback.mediumImpact();
+                    widget.state.goHome();
+                  },
                   icon: const Icon(Icons.home_outlined, size: 18),
                   label: const Text('Keluar ke Layar Utama'),
                 ),
@@ -233,11 +241,15 @@ class _LockScreenState extends State<LockScreen> {
                 const SizedBox(height: 16),
                 if (!_showEmergencyFlow)
                   OutlinedButton(
-                    onPressed: () => setState(() => _showEmergencyFlow = true),
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _showEmergencyFlow = true);
+                    },
                     child: const Text('Buka Kunci Darurat (Tercatat di Riwayat)'),
                   )
                 else
                   HairlineCard(
+                    accentStripColor: p.strain,
                     padding: const EdgeInsets.all(18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,7 +276,10 @@ class _LockScreenState extends State<LockScreen> {
                               selected: selected,
                               onSelected: _holdCompleted
                                   ? null
-                                  : (_) => setState(() => _selectedReason = reason),
+                                  : (_) {
+                                      HapticFeedback.selectionClick();
+                                      setState(() => _selectedReason = reason);
+                                    },
                               side: BorderSide(
                                 color: selected ? p.inkPrimary : p.hairline,
                               ),
@@ -297,7 +312,8 @@ class _LockScreenState extends State<LockScreen> {
                           onTapDown: (_) => _startHold(),
                           onTapUp: (_) => _cancelHold(),
                           onTapCancel: _cancelHold,
-                          child: Container(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
@@ -305,7 +321,7 @@ class _LockScreenState extends State<LockScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: _holdCompleted ? p.calmBg : p.recessed,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: _holdCompleted ? p.calm : p.hairlineStrong,
                               ),
@@ -327,7 +343,7 @@ class _LockScreenState extends State<LockScreen> {
                                   borderRadius: BorderRadius.circular(4),
                                   child: LinearProgressIndicator(
                                     value: holdProgress,
-                                    minHeight: 5,
+                                    minHeight: 6,
                                     backgroundColor: p.hairline,
                                     color: _holdCompleted ? p.calm : p.strain,
                                   ),
@@ -446,7 +462,7 @@ class _MetricTile extends StatelessWidget {
             value,
             style: TextStyle(
               fontSize: 18,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               color: p.inkPrimary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
