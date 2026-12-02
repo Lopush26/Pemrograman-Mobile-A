@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_label">ScrollStop Monitor</string>
+    <string name="accessibility_service_description">Memantau perpindahan video pendek pada aplikasi target untuk menghitung kuota sesi/harian, menampilkan indikator mengambang, dan mengaktifkan jeda tantangan atau blokir batas.</string>
+</resources>
